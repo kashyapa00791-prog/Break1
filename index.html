@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>||  ANUJ  ||  KASHYAP  ||  AI  ||</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Mobile Screen Smooth Layout Locking */
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            position: fixed;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col md:flex-row h-full w-full transition-colors">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden flex items-center justify-between p-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shrink-0">
+        <button id="mobile-menu-btn" class="p-2"><i data-lucide="menu"></i></button>
+        <h1 class="font-bold text-base truncate">AI Studio Pro</h1>
+        <button id="theme-toggle-mobile" class="p-2"><i data-lucide="sun"></i></button>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-72 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 h-full shrink-0 z-40">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <button id="new-chat-btn" class="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow transition">
+                <i data-lucide="plus"></i> New Chat
+            </button>
+            <button id="theme-toggle" class="ml-2 p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"><i data-lucide="sun"></i></button>
+        </div>
+
+        <div id="chat-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+            <!-- Dynamic Conversations -->
+        </div>
+
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex flex-col gap-2">
+            <button id="clear-all-btn" class="flex items-center gap-2 text-red-500 hover:text-red-600 p-2 text-sm">
+                <i data-lucide="trash-2"></i> Clear All Conversations
+            </button>
+            <div id="status-indicator" class="text-xs text-emerald-500 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Server Active
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col h-full w-full overflow-hidden">
+        
+        <!-- Top Controls Panel -->
+        <header class="p-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-2 items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 flex-1 min-w-[150px]">
+                <input id="chat-title-input" type="text" class="bg-transparent font-bold text-base focus:outline-none border-b border-transparent focus:border-blue-500 px-1 w-full" value="New Chat">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <select id="model-selector" class="bg-gray-100 dark:bg-gray-700 text-xs rounded-lg px-2 py-1.5 focus:outline-none max-w-[130px]">
+                    <option value="openai/gpt-oss-120b">gpt-oss-120b</option>
+                    <option value="meta-llama/Llama-3-70b-instruct">Llama 3 70B</option>
+                    <option value="mistralai/Mixtral-8x7B-Instruct-v0.1">Mixtral 8x7B</option>
+                </select>
+
+                <button id="settings-toggle" class="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"><i data-lucide="sliders" class="w-4 h-4"></i></button>
+                <button id="export-chat-btn" class="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700" title="Export Chat"><i data-lucide="download" class="w-4 h-4"></i></button>
+            </div>
+        </header>
+
+        <!-- Dynamic Settings Drawer -->
+        <div id="settings-panel" class="hidden p-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 grid grid-cols-1 md:grid-cols-3 gap-3 shrink-0">
+            <div>
+                <label class="block text-xs font-semibold mb-1">Temperature: <span id="temp-val">0.7</span></label>
+                <input id="temperature-input" type="range" min="0" max="1" step="0.1" value="0.7" class="w-full">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1">Max Tokens: <span id="tokens-val">1000</span></label>
+                <input id="tokens-input" type="range" min="100" max="4000" step="100" value="1000" class="w-full">
+            </div>
+            <div class="md:col-span-3">
+                <label class="block text-xs font-semibold mb-1">System Prompt</label>
+                <textarea id="system-prompt-input" rows="2" class="w-full bg-white dark:bg-gray-700 p-2 text-xs rounded border border-gray-300 dark:border-gray-600 focus:outline-none">You are a helpful AI assistant.</textarea>
+            </div>
+        </div>
+
+        <!-- Chat Container (Scroll Locked To This Area Only) -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-4 max-w-full">
+            <!-- Messages render here -->
+        </div>
+
+        <!-- Attachment Tray -->
+        <div id="file-tray" class="hidden px-4 py-2 bg-blue-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs text-blue-600 dark:text-blue-400 shrink-0">
+            <span id="file-tray-name" class="truncate">file attached</span>
+            <button id="remove-file-btn" class="text-red-500 font-bold ml-2">X</button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-2 md:p-4 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shrink-0">
+            <div id="drop-zone" class="relative flex items-center bg-gray-100 dark:bg-gray-700 rounded-xl p-1.5 border-2 border-dashed border-transparent transition">
+                <input type="file" id="file-input" class="hidden">
+                <button id="attach-btn" class="p-2 text-gray-500 hover:text-blue-500" title="Upload File"><i data-lucide="paperclip" class="w-5 h-5"></i></button>
+                <button id="voice-btn" class="p-2 text-gray-500 hover:text-red-500" title="Voice Input"><i data-lucide="mic" class="w-5 h-5"></i></button>
+                
+                <textarea id="user-input" rows="1" class="flex-1 bg-transparent px-2 py-1 text-sm focus:outline-none resize-none max-h-32" placeholder="संदेश लिखें..."></textarea>
+                
+                <button id="stop-btn" class="hidden p-2 text-red-500 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg" title="Stop Generation"><i data-lucide="square" class="w-5 h-5"></i></button>
+                <button id="send-btn" class="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"><i data-lucide="send" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        let currentChatId = null;
+        let attachedFileContent = null;
+        let abortController = null;
+        let isRecording = false;
+        let recognition = null;
+        let messageStore = {};
+
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const stopBtn = document.getElementById('stop-btn');
+
+        // Toggle Sidebar on Mobile
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        });
+
+        // Theme Toggle Logic
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Web Speech API for Speech-To-Text
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = (e) => {
+                userInput.value += ' ' + e.results[0][0].transcript;
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                document.getElementById('voice-btn').classList.remove('text-red-500', 'animate-pulse');
+            };
+        }
+
+        document.getElementById('voice-btn').addEventListener('click', () => {
+            if (!recognition) return alert("Speech recognition browser support missing.");
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                document.getElementById('voice-btn').classList.add('text-red-500', 'animate-pulse');
+            } else {
+                recognition.stop();
+            }
+        });
+
+        // Text To Speech (TTS)
+        function speakText(msgId) {
+            const text = messageStore[msgId];
+            if (!text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Copy Text Function
+        function copyText(msgId, btn) {
+            const text = messageStore[msgId];
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-green-500"></i> Done`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    lucide.createIcons();
+                }, 2000);
+            });
+        }
+
+        // File Attachment Logic
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+
+        document.getElementById('attach-btn').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleFileUpload(e.target.files[0]));
+
+        async function handleFileUpload(file) {
+            if (!file) return;
+            if (file.size > 25 * 1024 * 1024) return alert("File size exceeds max 25 MB limit");
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const res = await fetch("/upload", { method: "POST", body: formData });
+                const data = await res.json();
+                attachedFileContent = data.extracted_text;
+                document.getElementById('file-tray-name').innerText = `Attached: ${file.filename || file.name}`;
+                document.getElementById('file-tray').classList.remove('hidden');
+            } catch (err) {
+                alert("Upload failed: " + err.message);
+            }
+        }
+
+        document.getElementById('remove-file-btn').addEventListener('click', () => {
+            attachedFileContent = null;
+            document.getElementById('file-tray').classList.add('hidden');
+        });
+
+        async function initApp() {
+            await createNewChat();
+            loadConversations();
+        }
+
+        async function createNewChat() {
+            const res = await fetch("/conversations/new", { method: "POST" });
+            const data = await res.json();
+            currentChatId = data.conversation_id;
+            chatMessages.innerHTML = '';
+            document.getElementById('chat-title-input').value = data.title;
+            loadConversations();
+        }
+
+        document.getElementById('new-chat-btn').addEventListener('click', createNewChat);
+
+        async function loadConversations() {
+            const res = await fetch("/conversations");
+            const chats = await res.json();
+            const list = document.getElementById('chat-list');
+            list.innerHTML = '';
+
+            chats.forEach(c => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-2 rounded-lg cursor-pointer text-sm ${c.id === currentChatId ? 'bg-blue-100 dark:bg-gray-700 font-semibold' : 'hover:bg-gray-100 dark:hover:bg-gray-750'}`;
+                div.innerHTML = `
+                    <span class="truncate flex-1">${c.title}</span>
+                    <button onclick="deleteChat('${c.id}', event)" class="text-gray-400 hover:text-red-500 p-1"><i data-lucide="trash" class="w-4 h-4"></i></button>
+                `;
+                div.onclick = () => loadChatHistory(c.id);
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        async function loadChatHistory(id) {
+            currentChatId = id;
+            const res = await fetch(`/conversations/${id}`);
+            const data = await res.json();
+            document.getElementById('chat-title-input').value = data.conversation.title;
+            chatMessages.innerHTML = '';
+            data.messages.forEach(m => appendMessage(m.role, m.content, m.id));
+            loadConversations();
+        }
+
+        async function deleteChat(id, e) {
+            e.stopPropagation();
+            await fetch(`/conversations/${id}`, { method: "DELETE" });
+            if (currentChatId === id) createNewChat();
+            else loadConversations();
+        }
+
+        document.getElementById('clear-all-btn').addEventListener('click', async () => {
+            if (confirm("Clear all conversations?")) {
+                await fetch("/conversations", { method: "DELETE" });
+                createNewChat();
+            }
+        });
+
+        // Safely Render Message with Actions
+        function appendMessage(role, content, msgId = null) {
+            const id = msgId || 'msg_' + Math.random().toString(36).substr(2, 9);
+            messageStore[id] = content;
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'} my-2 w-full`;
+
+            const innerBox = document.createElement('div');
+            innerBox.className = `max-w-[90%] md:max-w-[80%] rounded-2xl p-3 md:p-4 ${role === 'user' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'}`;
+            
+            if (role === 'assistant') {
+                const parsedContent = document.createElement('div');
+                parsedContent.className = "markdown-body text-sm space-y-2 overflow-x-auto";
+                parsedContent.innerHTML = marked.parse(content);
+                innerBox.appendChild(parsedContent);
+
+                parsedContent.querySelectorAll('pre code').forEach((el) => hljs.highlightElement(el));
+
+                // Always visible Footer Buttons Bar
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-3 mt-3 pt-2 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400 font-medium';
+                actions.innerHTML = `
+                    <button onclick="speakText('${id}')" class="hover:text-blue-500 flex items-center gap-1 py-1 px-1.5 rounded bg-gray-100 dark:bg-gray-700"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> सुनें</button>
+                    <button onclick="copyText('${id}', this)" class="hover:text-blue-500 flex items-center gap-1 py-1 px-1.5 rounded bg-gray-100 dark:bg-gray-700"><i data-lucide="copy" class="w-3.5 h-3.5"></i> कॉपी</button>
+                `;
+                innerBox.appendChild(actions);
+            } else {
+                innerBox.innerText = content;
+            }
+
+            msgDiv.appendChild(innerBox);
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            lucide.createIcons();
+            return { innerBox, id };
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text && !attachedFileContent) return;
+
+            appendMessage('user', text);
+            userInput.value = '';
+
+            const fileContent = attachedFileContent;
+            attachedFileContent = null;
+            document.getElementById('file-tray').classList.add('hidden');
+
+            const { innerBox, id } = appendMessage('assistant', '...');
+            const parsedContainer = innerBox.querySelector('.markdown-body');
+            parsedContainer.innerText = '';
+
+            sendBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+
+            abortController = new AbortController();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: abortController.signal,
+                    body: JSON.stringify({
+                        conversation_id: currentChatId,
+                        message: text,
+                        model: document.getElementById('model-selector').value,
+                        temperature: parseFloat(document.getElementById('temperature-input').value),
+                        max_tokens: parseInt(document.getElementById('tokens-input').value),
+                        system_prompt: document.getElementById('system-prompt-input').value,
+                        file_content: fileContent
+                    })
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.replace('data: ', '');
+                            if (data === '[DONE]') break;
+                            fullText += data;
+                            messageStore[id] = fullText;
+                            parsedContainer.innerHTML = marked.parse(fullText);
+                            parsedContainer.querySelectorAll('pre code').forEach((el) => hljs.highlightElement(el));
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                        }
+                    }
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') parsedContainer.innerText = "Error: " + err.message;
+            } finally {
+                sendBtn.classList.remove('hidden');
+                stopBtn.classList.add('hidden');
+                loadConversations();
+            }
+        }
+
+        stopBtn.addEventListener('click', () => {
+            if (abortController) abortController.abort();
+        });
+
+        document.getElementById('settings-toggle').addEventListener('click', () => {
+            document.getElementById('settings-panel').classList.toggle('hidden');
+        });
+
+        document.getElementById('temperature-input').addEventListener('input', (e) => {
+            document.getElementById('temp-val').innerText = e.target.value;
+        });
+
+        document.getElementById('tokens-input').addEventListener('input', (e) => {
+            document.getElementById('tokens-val').innerText = e.target.value;
+        });
+
+        document.getElementById('export-chat-btn').addEventListener('click', () => {
+            window.open(`/conversations/${currentChatId}/export`, '_blank');
+        });
+
+        initApp();
+    </script>
+</body>
+</html>
